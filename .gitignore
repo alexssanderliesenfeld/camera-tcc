@@ -1,0 +1,45 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# --- Ambientes virtuais ---
+.venv/
+venv/
+env/
+ENV/
+
+# --- Variáveis de ambiente e segredos (NÃO versionar) ---
+.env
+.env.*
+!.env.example
+
+# --- Banco de dados e dados gerados ---
+data/
+*.db
+*.sqlite
+*.sqlite3
+*.npz
+
+# --- Conjunto de dados biométrico (NÃO versionar — privacidade) ---
+# As imagens de faces usadas para cadastro/treino não devem ir ao repositório.
+faces/
+dataset/
+known_faces/
+enrolled/
+
+# --- Saídas de benchmark / logs ---
+*.log
+benchmark_results/
+reports/
+
+# --- IDEs e sistema operacional ---
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

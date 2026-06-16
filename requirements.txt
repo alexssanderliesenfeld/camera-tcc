@@ -1,0 +1,40 @@
+# Camera_TCC -- Fase 1 (núcleo funcional)
+# Sistema de Vigilância com Reconhecimento Facial -- TCC CIENTECH Oeste
+# Python 3.11+
+
+# --- Captura e processamento de vídeo (Módulos 0-1) ---
+opencv-python>=4.10.0,<5.0
+numpy>=1.26,<3.0
+
+# --- Reconhecimento facial (Módulo 2) ---
+# dlib é instalado primeiro pois face_recognition depende dele.
+# Em WSL2/Ubuntu requer build-essential, cmake e python3-dev (ver docs/setup_wsl2.md).
+dlib>=19.24
+face_recognition>=1.3.0
+# face_recognition_models usa `pkg_resources` (módulo descontinuado em
+# setuptools >= 81). Pinamos < 81 até a comunidade lançar nova versão.
+setuptools<81
+
+# --- Persistência (Módulos 3-4) ---
+SQLAlchemy>=2.0,<3.0
+
+# --- API REST (Módulo 5) ---
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.30,<1.0
+pydantic>=2.6,<3.0
+httpx>=0.27,<1.0  # cliente HTTP usado nos testes da API
+
+# --- Web UI (Módulo 6) ---
+jinja2>=3.1,<4.0
+python-multipart>=0.0.9  # form-data para POSTs HTML do FastAPI
+
+# --- Benchmarks (Sprint B/Fase 3) ---
+matplotlib>=3.8,<4.0  # gráficos PNG dos resultados (TCC S3.6)
+
+# --- Configuração e utilidades ---
+python-dotenv>=1.0
+psutil>=5.9
+
+# --- Testes ---
+pytest>=8.0
+pytest-asyncio>=0.23

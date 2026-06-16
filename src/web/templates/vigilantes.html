@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Vigilantes - Camera_TCC{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-semibold text-slate-800">Vigilantes</h1>
+  <button onclick="document.getElementById('new-vigilante').classList.toggle('hidden')"
+          class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-3 py-1.5 rounded-lg">
+    + Novo
+  </button>
+</div>
+
+<p class="text-sm text-slate-600 mb-4">
+  Pessoas que devem ser <strong>notificadas</strong> quando alguém não cadastrado
+  é detectado pela câmera.
+</p>
+
+{% if flash %}
+<div class="bg-{{ flash.kind }}-50 border border-{{ flash.kind }}-200 text-{{ flash.kind }}-700 rounded-lg px-4 py-2 mb-4 text-sm">
+  {{ flash.message }}
+</div>
+{% endif %}
+
+<div id="new-vigilante" class="bg-white border border-slate-200 rounded-xl p-4 mb-6 {% if not show_form %}hidden{% endif %}">
+  <h2 class="text-sm font-semibold text-slate-700 mb-3">Cadastrar novo vigilante</h2>
+  <form method="post" action="/vigilantes" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+    <label class="space-y-1 md:col-span-2">
+      <span class="text-slate-600">Nome</span>
+      <input type="text" name="nome" required placeholder="ex: João Segurança"
+             class="w-full px-3 py-2 border border-slate-300 rounded-md
+                    focus:outline-none focus:border-blue-500" />
+    </label>
+    <label class="space-y-1">
+      <span class="text-slate-600">E-mail (opcional)</span>
+      <input type="email" name="email" placeholder="joao@cientech.br"
+             class="w-full px-3 py-2 border border-slate-300 rounded-md
+                    focus:outline-none focus:border-blue-500" />
+    </label>
+    <label class="space-y-1">
+      <span class="text-slate-600">Telefone (opcional)</span>
+      <input type="text" name="telefone" placeholder="(45) 99999-0000"
+             class="w-full px-3 py-2 border border-slate-300 rounded-md
+                    focus:outline-none focus:border-blue-500" />
+    </label>
+    <div class="md:col-span-2 flex justify-end gap-2 pt-2">
+      <button type="button" onclick="document.getElementById('new-vigilante').classList.add('hidden')"
+              class="px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-100 rounded-md">
+        Cancelar
+      </button>
+      <button type="submit"
+              class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-3 py-1.5 rounded-lg">
+        Cadastrar
+      </button>
+    </div>
+  </form>
+</div>
+
+<div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
+  <table class="w-full text-sm">
+    <thead class="bg-slate-50 text-slate-600 text-left text-xs uppercase tracking-wider">
+      <tr>
+        <th class="px-4 py-3">Nome</th>
+        <th class="px-4 py-3">E-mail</th>
+        <th class="px-4 py-3">Telefone</th>
+        <th class="px-4 py-3">Status</th>
+        <th class="px-4 py-3 text-right">Ações</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for v in vigilantes %}
+      <tr>
+        <td class="px-4 py-3 font-medium">{{ v.nome }}</td>
+        <td class="px-4 py-3 text-slate-500">{{ v.email or '--' }}</td>
+        <td class="px-4 py-3 text-slate-500">{{ v.telefone or '--' }}</td>
+        <td class="px-4 py-3">
+          {% if v.ativo %}
+            <span class="text-green-700">* Ativo</span>
+          {% else %}
+            <span class="text-slate-400">o Inativo</span>
+          {% endif %}
+        </td>
+        <td class="px-4 py-3 text-right space-x-2">
+          <form method="post" action="/vigilantes/{{ v.id }}/toggle" class="inline">
+            <button class="text-slate-500 hover:text-blue-600" title="Ativar/Desativar">
+              {% if v.ativo %}{% else %}{% endif %}
+            </button>
+          </form>
+          <form method="post" action="/vigilantes/{{ v.id }}/delete" class="inline"
+                onsubmit="return confirm('Remover {{ v.nome }}?')">
+            <button class="text-slate-500 hover:text-red-600" title="Remover"></button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="5" class="px-4 py-8 text-center text-slate-400">
+          Nenhum vigilante cadastrado ainda.
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="mt-6 bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-900">
+  i As notificações em si (e-mail/SMS) serão implementadas na <strong>Fase 3</strong> do TCC.
+  Por agora estamos apenas registrando os destinatários.
+</div>
+{% endblock %}

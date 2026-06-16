@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Camera_TCC{% endblock %}
+
+{% block content %}
+<h1 class="text-2xl font-semibold text-slate-800 mb-6">Dashboard</h1>
+
+{# ----------- 4 cards de métricas ----------- #}
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+  {% set cards = [
+    ('Pessoas', stats.pessoas_ativas, 'ativas', 'blue'),
+    ('Câmeras', stats.cameras_ativas, 'ativas', 'green'),
+    ('Eventos', stats.total_eventos, 'total', 'slate'),
+    ('Últimas 24h', stats.eventos_24h, 'eventos', 'amber'),
+  ] %}
+  {% for label, value, sub, color in cards %}
+  <div class="bg-white border border-slate-200 rounded-xl p-4">
+    <div class="text-xs uppercase text-slate-500 tracking-wider">{{ label }}</div>
+    <div class="text-3xl font-semibold text-{{ color }}-600 mt-1">{{ value }}</div>
+    <div class="text-xs text-slate-400">{{ sub }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  {# ----------- Stream ao vivo ----------- #}
+  <section class="lg:col-span-2 bg-white border border-slate-200 rounded-xl p-4">
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="text-sm font-semibold text-slate-700">
+         Stream ao vivo
+        {% if active_camera %}
+          - <span class="text-blue-600">{{ active_camera.nome }}</span>
+        {% endif %}
+      </h2>
+      {% if cameras|length > 1 %}
+      <select onchange="window.location.href='/?camera_id=' + this.value"
+              class="text-sm border border-slate-300 rounded-md px-2 py-1">
+        {% for c in cameras %}
+        <option value="{{ c.id }}" {% if active_camera and c.id == active_camera.id %}selected{% endif %}>
+          {{ c.nome }}
+        </option>
+        {% endfor %}
+      </select>
+      {% endif %}
+    </div>
+
+    {% if active_camera %}
+    <div class="bg-slate-900 rounded-lg overflow-hidden aspect-video flex items-center justify-center">
+      <img
+        src="/api/stream/{{ active_camera.id }}"
+        alt="Stream ao vivo de {{ active_camera.nome }}"
+        class="w-full h-full object-contain"
+        onerror="this.outerHTML='<div class=\'text-white text-sm p-4\'> Não foi possível carregar o stream. A câmera está online?</div>'" />
+    </div>
+    <p class="text-xs text-slate-500 mt-2">
+      Stream MJPEG. Para ver reconhecimentos em tempo real, mantenha o
+      worker rodando:
+      <code class="bg-slate-100 px-1 rounded">python scripts/run_worker.py --camera "{{ active_camera.nome }}"</code>
+    </p>
+    {% else %}
+    <div class="bg-slate-100 rounded-lg p-8 text-center text-slate-500">
+      <p class="mb-2">Nenhuma câmera cadastrada ainda.</p>
+      <a href="/cameras" class="text-blue-600 hover:underline text-sm">
+        Cadastrar primeira câmera ->
+      </a>
+    </div>
+    {% endif %}
+  </section>
+
+  {# ----------- Eventos recentes (atualiza via HTMX) ----------- #}
+  <aside class="bg-white border border-slate-200 rounded-xl p-4">
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="text-sm font-semibold text-slate-700"> Eventos recentes</h2>
+      <span class="inline-flex items-center gap-1 text-xs text-slate-400">
+        <span class="relative flex h-2 w-2">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+        </span>
+        ao vivo
+      </span>
+    </div>
+    <div
+      id="recent-events"
+      hx-get="/partials/recent-events"
+      hx-trigger="load, every 5s"
+      hx-swap="innerHTML">
+      {% include "_recent_events.html" %}
+    </div>
+    <a href="/eventos" class="block text-sm text-blue-600 hover:underline mt-3">
+      Ver todos os eventos ->
+    </a>
+  </aside>
+</div>
+{% endblock %}

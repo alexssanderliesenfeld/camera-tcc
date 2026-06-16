@@ -1,0 +1,16 @@
+/* Estilos extras além do Tailwind CDN -- só o que não dá pra fazer com utility classes. */
+
+/* Suaviza o fade-in dos updates do HTMX (lista de eventos no dashboard) */
+.htmx-swapping {
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+.htmx-settling {
+  opacity: 1;
+  transition: opacity 200ms ease-in;
+}
+
+/* Scrollbar mais discreta em containers internos */
+.thin-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+.thin-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+.thin-scroll::-webkit-scrollbar-track { background: transparent; }

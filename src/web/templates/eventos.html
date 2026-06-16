@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Eventos - Camera_TCC{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-semibold text-slate-800">Eventos</h1>
+  <span class="text-sm text-slate-500">{{ eventos|length }} registro(s)</span>
+</div>
+
+{# ----------- Filtros ----------- #}
+<form method="get" action="/eventos"
+      class="bg-white border border-slate-200 rounded-xl p-3 mb-4
+             flex flex-wrap items-end gap-3 text-sm">
+  <label class="space-y-1">
+    <span class="text-xs text-slate-500">Pessoa</span>
+    <select name="pessoa" class="px-2 py-1.5 border border-slate-300 rounded-md min-w-[140px]">
+      <option value="">Todas</option>
+      {% for p in pessoas_lista %}
+      <option value="{{ p.nome }}" {% if filters.pessoa == p.nome %}selected{% endif %}>{{ p.nome }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label class="space-y-1">
+    <span class="text-xs text-slate-500">Câmera</span>
+    <select name="camera" class="px-2 py-1.5 border border-slate-300 rounded-md min-w-[160px]">
+      <option value="">Todas</option>
+      {% for c in cameras_lista %}
+      <option value="{{ c.nome }}" {% if filters.camera == c.nome %}selected{% endif %}>{{ c.nome }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label class="space-y-1">
+    <span class="text-xs text-slate-500">Status</span>
+    <select name="status" class="px-2 py-1.5 border border-slate-300 rounded-md min-w-[140px]">
+      <option value="">Todos</option>
+      <option value="reconhecido" {% if filters.status == 'reconhecido' %}selected{% endif %}>Reconhecido</option>
+      <option value="desconhecido" {% if filters.status == 'desconhecido' %}selected{% endif %}>Desconhecido</option>
+    </select>
+  </label>
+  <label class="inline-flex items-center gap-2 mb-1.5 cursor-pointer">
+    <input type="checkbox" name="today" value="1" {% if filters.today %}checked{% endif %}
+           class="rounded border-slate-300" />
+    <span class="text-slate-600">Apenas hoje</span>
+  </label>
+  <button type="submit"
+          class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-3 py-1.5 rounded-lg ml-auto">
+    Filtrar
+  </button>
+  <a href="/eventos" class="text-sm text-slate-500 hover:text-slate-700">Limpar</a>
+</form>
+
+{# ----------- Lista ----------- #}
+<div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
+  <table class="w-full text-sm">
+    <thead class="bg-slate-50 text-slate-600 text-left text-xs uppercase tracking-wider">
+      <tr>
+        <th class="px-4 py-3">Data/Hora</th>
+        <th class="px-4 py-3">Câmera</th>
+        <th class="px-4 py-3">Pessoa</th>
+        <th class="px-4 py-3">Confidence</th>
+        <th class="px-4 py-3">Snapshot</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for e in eventos %}
+      <tr class="{% if e.status == 'desconhecido' %}bg-red-50/30{% endif %}">
+        <td class="px-4 py-3 text-slate-600 whitespace-nowrap">
+          {{ (e.data_hora | localtime).strftime('%d/%m/%Y %H:%M:%S') }}
+        </td>
+        <td class="px-4 py-3 text-slate-500">{{ e.camera_nome or '--' }}</td>
+        <td class="px-4 py-3">
+          {% if e.status == 'reconhecido' %}
+            <span class="text-green-700 font-medium"> {{ e.pessoa_nome or '--' }}</span>
+          {% else %}
+            <span class="text-red-600 font-medium"> Desconhecido</span>
+          {% endif %}
+        </td>
+        <td class="px-4 py-3 text-slate-500">
+          {% if e.confidence is not none %}{{ '%.2f'|format(e.confidence) }}{% else %}--{% endif %}
+        </td>
+        <td class="px-4 py-3">
+          {% if e.snapshot_path %}
+            <a href="/snapshots/{{ e.id }}" target="_blank"
+               class="text-blue-600 hover:underline text-xs"> ver</a>
+          {% else %}
+            <span class="text-slate-400 text-xs">--</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="5" class="px-4 py-8 text-center text-slate-400">
+          Nenhum evento encontrado para esses filtros.
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

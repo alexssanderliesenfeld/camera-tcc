@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}Camera_TCC{% endblock %}</title>
+
+  {# TailwindCSS via CDN -- sem build step. Suficiente para o escopo do TCC. #}
+  <script src="https://cdn.tailwindcss.com"></script>
+  {# HTMX para atualizações parciais sem framework JS #}
+  <script src="https://unpkg.com/htmx.org@2.0.4" crossorigin="anonymous"></script>
+
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+  {% if not hide_nav %}
+  <header class="bg-white border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-6 py-3 flex items-center gap-6">
+      <a href="/" class="flex items-center gap-2 text-blue-600 font-semibold">
+        <span class="text-xl"></span>
+        <span>Camera_TCC</span>
+      </a>
+      <nav class="flex gap-1 text-sm flex-1">
+        {% set nav = [
+          ('/', 'Dashboard'),
+          ('/pessoas', 'Pessoas'),
+          ('/cameras', 'Câmeras'),
+          ('/eventos', 'Eventos'),
+          ('/vigilantes', 'Vigilantes'),
+        ] %}
+        {% for href, label in nav %}
+          {% set active = (request.url.path == href) or (href != '/' and request.url.path.startswith(href)) %}
+          <a href="{{ href }}"
+             class="px-3 py-1.5 rounded-md transition
+             {% if active %}bg-blue-50 text-blue-700 font-medium
+             {% else %}text-slate-600 hover:bg-slate-100{% endif %}">
+            {{ label }}
+          </a>
+        {% endfor %}
+      </nav>
+      <a href="/login" class="text-sm text-slate-500 hover:text-slate-700"
+         title="Logout (placeholder)">Sair&nbsp;</a>
+    </div>
+  </header>
+  {% endif %}
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-6 py-8">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="text-center text-xs text-slate-400 py-4">
+    Camera_TCC - UTFPR Medianeira - {{ current_year }}
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>
